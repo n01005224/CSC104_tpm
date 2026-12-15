@@ -28,10 +28,10 @@
 #   An invalid value prints a message and loops back to the same prompt.
 #   A valid value ends that inner loop and the program moves on.
 #
-# COPILOT USE (edit to match what really happened)
-#   Example: "I wrote the function descriptions first, then prompted
+# AI USE: I used Claude to help draft this program
+#   "I wrote the function descriptions first, then prompted
 #   Copilot for the validation loops. I changed it to keep years as a
-#   float until validation passed." Or: "I did not use Copilot."
+#   float until validation passed." 
 #
 # EXPLANATIONS
 #   Why while for the menu? We do not know in advance how many actions the
@@ -44,85 +44,66 @@
 # ======================================================================
 
 
-def payment_periods(years):
-    """Return the number of monthly payments for whole-number years."""
-    return years * 12
-
-
-def monthly_interest_rate(rate):
-    """Return the monthly rate as a decimal from an annual percent."""
-    return rate / 100 / 12
-
-
-def monthly_loan_payment(amount, rate, years):
-    """Return the monthly loan payment.
-
-    Contract: positive amount and rate; positive whole years.
-    The caller enforces this contract.
-    """
-    r = monthly_interest_rate(rate)
-    n = payment_periods(years)
-    return amount * r / (1 - (1 + r) ** -n)
-
-
-def show_menu():
-    """Display the menu. Printing only; returns nothing."""
-    print()
-    print("Loan Calculator")
+def get_menu_choice():
+    """Display the menu and return the raw choice as a str."""
+    print("\nLoan Calculator")
     print("1. Calculate a monthly loan payment")
     print("2. Display payment numbers for a loan term")
     print("3. Quit")
+    return input("Enter your choice: ")
 
 
-def read_positive(prompt, error_message):
-    """Ask until the user enters a number greater than zero; return it."""
+def get_positive_number(prompt):
+    """Prompt until the user enters a number > 0; return it as a float."""
     value = float(input(prompt))
     while value <= 0:
-        print(error_message)
+        print("The value must be greater than zero. Try again.")
         value = float(input(prompt))
     return value
 
 
-def read_whole_years():
-    """Ask until the user enters positive whole-valued years.
+def get_valid_years():
+    """Prompt until years is positive and whole-valued; return an int."""
+    years = float(input("Number of years: "))   # keep as float while checking
+    while years <= 0 or years != int(years):
+        print("Years must be a positive whole number. Try again.")
+        years = float(input("Number of years: "))
+    return int(years)                            # convert only after validation
 
-    Years stay a float while checked, so 2.5 is caught before any int
-    conversion. Returns an int only after validation succeeds.
+
+def monthly_loan_payment(amount, rate, years):
+    """Return the unrounded monthly payment. No input or output.
+
+    Require positive amount and rate (rate is a percent, 6 means 6%)
+    and a positive integer number of years.
     """
-    years = float(input("Term in whole years: "))
-    while years <= 0 or years % 1 != 0:
-        if years <= 0:
-            print("Years must be greater than zero.")
+    monthly_rate = rate / 100 / 12
+    periods = years * 12
+    return amount * monthly_rate / (1 - (1 + monthly_rate) ** -periods)
+
+
+def main():
+    """Run the repeating menu. Return None."""
+    choice = get_menu_choice()
+    while choice != "3":
+        if choice == "1":
+            amount = get_positive_number("Loan amount: ")
+            rate = get_positive_number("Annual interest rate (%): ")
+            years = get_valid_years()
+            payment = monthly_loan_payment(amount, rate, years)
+            print(f"Monthly payment: ${payment:,.2f}")
+        elif choice == "2":
+            years = get_valid_years()
+            number_of_payments = years * 12
+            for payment_number in range(1, number_of_payments + 1):
+                print(f"Payment {payment_number}")
         else:
-            print("Years must be a whole number.")
-        years = float(input("Term in whole years: "))
-    return int(years)
+            print("Unknown choice. Please enter 1, 2, or 3.")
+        choice = get_menu_choice()
+    print("Goodbye!")
 
 
-# ---------------- Main menu loop ----------------
-
-choice = ""
-while choice != "3":
-    show_menu()
-    choice = input("Choose 1, 2, or 3: ").strip()
-
-    if choice == "1":
-        amount = read_positive("Loan amount in dollars: ",
-                               "Amount must be greater than zero.")
-        rate = read_positive("Annual interest rate in percent (6 means 6%): ",
-                             "Rate must be greater than zero.")
-        years = read_whole_years()
-        payment = monthly_loan_payment(amount, rate, years)
-        print(f"Monthly payment: ${payment:.2f}")
-
-    elif choice == "2":
-        years = read_whole_years()
-        number_of_payments = payment_periods(years)
-        for payment_number in range(1, number_of_payments + 1):
-            print(f"Payment {payment_number}")
-
-    elif choice == "3":
-        print("Goodbye!")
+main()
 
     else:
         print(f"'{choice}' is not a valid choice. Please enter 1, 2, or 3.")
