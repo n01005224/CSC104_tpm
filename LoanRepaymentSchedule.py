@@ -1,5 +1,18 @@
 """CSC104 Project 2: Loan Repayment Schedule."""
-
+# START
+# REPEAT
+# Display menu and read choice
+#  IF choice is 3: say goodbye and STOP
+# ELSE IF choice is 1 or 2:
+#    Read amount; WHILE under 0.01 after rounding, explain and reread
+#   Read rate; WHILE not positive, explain and reread
+#    Read years; WHILE not positive and whole, explain and reread
+#    IF choice is 1: calculate payment and display it
+#    ELSE: build schedule
+#      IF schedule is empty: explain the problem
+#      ELSE: display rows and totals
+#  ELSE: explain unknown choice
+#  Return to menu
 
 def get_menu_choice():
     """Display the menu and return the raw choice as a str."""
@@ -21,10 +34,10 @@ def get_positive_number(prompt):
 
 def get_loan_amount():
     """Prompt until the amount is at least $0.01 after rounding; return it."""
-    amount = round(get_positive_number("Loan amount: "), 2)
+    amount = round(get_positive_number("Loan amount: $"), 2)
     while amount < 0.01:
         print("The amount must be at least $0.01.")
-        amount = round(get_positive_number("Loan amount: "), 2)
+        amount = round(get_positive_number("Loan amount: $"), 2)
     return amount
 
 
